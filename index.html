@@ -312,18 +312,20 @@ function layout(){
  W=document.documentElement.clientWidth;H=innerHeight;wide=W>820;const box=s=>{const r=$(s).getBoundingClientRect();return[r.top+scrollY,r.bottom+scrollY]};
  gx=parseFloat(getComputedStyle($('#vtol .in')).paddingLeft)/2+$('#vtol .in').getBoundingClientRect().left;
  const hh=box('header')[1],px=wide?W*.7:W*.55,ld=box('.lead')[0],h1=box('h1')[1],py=wide?min(hh*.45,H*.47)+H*.33:ld-34,hy=wide?min(hh*.45,H*.47):mix(h1,ld,.47);heroLen=hh*.92;maxY=max(1,document.documentElement.scrollHeight-H);
+ marks=['#before h2','#vtol h2','#aero h2','#robots h2','#more h2'].map(k=>{const r=$(k).getBoundingClientRect();return[gx,r.top+scrollY+r.height*.12+12]});
  const f=box('#flight'),a=box('#aero'),b=box('#blast'),m=box('#more'),e=box('#before'),q=box('#contact'),gy=max(heroLen+H*.42,hh+H*.24);
  padA=[px,py];padB=[wide?W*.72:W*.6,maxY+H*(wide?.72:.7)];
  P=[];let s=0;const put=(x,y)=>{const l=P[P.length-1];s+=l?hypot(x-l[0],y-l[1]):0;P.push([x,y,s])};
  const curve=(a,b,c,d)=>{for(let i=1;i<=60;i++){const t=i/60,u=1-t;put(u*u*u*a[0]+3*u*u*t*b[0]+3*u*t*t*c[0]+t*t*t*d[0],u*u*u*a[1]+3*u*u*t*b[1]+3*u*t*t*c[1]+t*t*t*d[1])}};
- put(px,py);put(px,hy);S0=s;const rx=wide?W*.95:W*.92,ry=wide?hh*.6:hy+H*.16,gt=hh+H*.24;
- curve([px,hy],[px,hy-H*.3],[rx,hy-H*.28],[rx,ry]);curve([rx,ry],[rx,ry+(gt-ry)*.75],[gx,gt-(gt-ry)*.62],[gx,gt]);
+ put(px,py);put(px,hy);S0=s;const rx=wide?W*.95:W*.92,ry=wide?hh*.6:hy+H*.16,gt=min(hh+H*.24,marks[0][1]-(wide?30:24));
+ /* wide screens: over to the right, then back to the margin through the gap between the opening text and the first heading. Phones: straight into the left margin, beside the text */
+ if(wide){const g=gt-box('.hint')[1];curve([px,hy],[px,hy-H*.3],[rx,hy-H*.28],[rx,ry]);curve([rx,ry],[rx,gt-g*.35],[gx,gt-g*.7],[gx,gt])}
+ else{const k=H*.075;curve([px,hy],[px,hy-k],[gx,hy-k],[gx,hy]);for(let y=hy+14;y<gt;y+=14)put(gx,y)}
  /* from here x depends only on y, so the drone always matches the scroll */
  const gap=parseFloat(getComputedStyle($('#aero .in')).paddingTop),way=[[gx,gt]],band=(y0,y1,x)=>way.push([gx,y0-gap+26],[W*x,y0-8],[W*x,y1+8],[gx,y1+gap-(wide?46:30)]);
  band(f[0],f[1],wide?.66:.5);band(b[0],b[1],.5);const lk=box('footer .links')[1];way.push([gx,lk-10],[padB[0],max(lk+90,padB[1]-H*.17)],[padB[0],padB[1]]);
  for(let i=1;i<way.length;i++){const[xa,ya]=way[i-1],xb=way[i][0],yb=max(ya+1,way[i][1]);way[i][1]=yb;const n=max(2,M.ceil(max((yb-ya)/14,abs(xb-xa)/7)));for(let j=1;j<=n;j++){const t=j/n;put(mix(xa,xb,t*t*t*(t*(t*6-15)+10)),mix(ya,yb,t))}}
  ST=s;SG=P.find(p=>p[2]>S0&&p[1]>=gy&&p[0]===gx)?.[2]??ST*.3;
- marks=['#before h2','#vtol h2','#aero h2','#robots h2','#more h2'].map(k=>{const r=$(k).getBoundingClientRect();return r.top+scrollY+r.height*.12+12}).map(y=>[gx,y]);
 }
 const sAtY=y=>{let a=0,b=P.length-1;for(let i=0;i<P.length;i++)if(P[i][2]>=SG){a=i;break}while(b-a>1){const m=(a+b)>>1;P[m][1]<y?a=m:b=m}const A=P[a],B=P[b],t=clamp((y-A[1])/((B[1]-A[1])||1));return mix(A[2],B[2],t)};
 const at=s=>{let a=0,b=P.length-1;while(b-a>1){const m=(a+b)>>1;P[m][2]<s?a=m:b=m}const A=P[a],B=P[b],t=clamp((s-A[2])/((B[2]-A[2])||1));return[mix(A[0],B[0],t),mix(A[1],B[1],t),atan2(B[1]-A[1],B[0]-A[0])]};
@@ -339,7 +341,7 @@ function flySky(t,dt){
  bank+=(clamp(turn*1.5,-1,1)*top-bank)*min(1,dt*6);
  const lift=max(1-ease(u*2.6),ease(end*1.5)),down=s>ST-1.5;landed=down?landed+dt:0;const L=down?lift*(1-ease(landed/1.6)):lift,F=ease(u*3)*(1-ease(end*1.3));
  spin+=L*dt*30;fspin+=F*dt*34;
- const s0=wide?min(W*.5,H*.92):W*.86,s1=wide?min(104,gx*1.9):40,s2=wide?250:150,size=u<1.2?mix(s0,s1,ease(u*1.5)):mix(s1,s2,ease(end));
+ const s0=wide?min(W*.5,H*.92):W*.86,s1=wide?min(104,gx*1.9):40,s2=wide?250:150,size=u<1.2?mix(s0,s1,ease(u*(wide?1.5:2.3))):mix(s1,s2,ease(end));
  const show=2.45+sin(t*.35)*.16,map=near(show,atan2(-cos(ph),-sin(ph))),bob=(1-top)*(down?0:1)*sin(t*1.7)*size*.012;
  const leg=down||end>.9?size*.115*cos(.3):0;
  drone(c,{x,y:y-y0+bob-(end>0?ease(end)*size*.115:size*.1*(1-top)),s:size,yaw:mix(show,map,top),pitch:(1-top)*sin(t*1.1)*.02-(u>0&&u<.5?sin(u*TAU)*.16:0),roll:bank+(1-top)*sin(t*.9)*.03,el:mix(.3,1.12,top),lift:L,spin,fwd:F,fspin,lw:clamp(size/420,.75,1.5)});
