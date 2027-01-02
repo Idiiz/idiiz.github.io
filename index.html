@@ -168,8 +168,8 @@ input[type=range]{appearance:none;width:100%;height:44px;background:none;margin:
  <div class="cols say2"><p>If something explodes near a building, engineers need to know how far its steel columns will bend. What they look at is the angle at the foot of the column.</p><p>There are two limits for it. Up to 2° the column still protects the people behind it, and past 12° the building could start to collapse.</p></div>
 
  <div class="chk"><h3>A second per case is too slow</h3>
-  <div class="cols say2"><p>The usual way of working out that angle takes about a second. That sounds fine until you need thousands of them, like when you're looking for the right column or checking every blast that could happen.</p><p>So I took 180,000 cases that were already solved, used them to train six machine learning models, and kept 36,000 of them back as a test. The best model takes about 30 microseconds per case, so it gets through roughly 33,000 in that same second.</p></div>
-  <canvas id="cv-sec" role="img" aria-label="Two counters run for one second. The usual way solves one case. Gradient boosting solves 33,000, and each one appears as a dot."></canvas></div>
+  <div class="cols say2"><p>The usual way of working out that angle takes about a second. That sounds fine until you need thousands of them, like when you're looking for the right column or checking every blast that could happen.</p><p>So I took 180,000 cases that were already solved, used them to train six machine learning models, and kept 36,000 of them back as a test. The best model takes about 180 microseconds per case, so it gets through roughly 5,500 in that same second.</p></div>
+  <canvas id="cv-sec" role="img" aria-label="Two counters run for one second. The usual way solves one case. Gradient boosting solves 5,500, and each one appears as a dot."></canvas></div>
 
  <div class="act flip"><canvas id="cv-dots" role="img" aria-label="Predicted angle against the right answer for six models. The dots are spread out for the support vector model and the neural networks, and close to the line for gradient boosting."></canvas>
   <div><h3>Testing them on columns they'd never seen</h3>
@@ -435,14 +435,14 @@ function paintBang(c,w,h,t,dt){const B=bang;if(!B.dots.length)setBang();B.v=max(
  if(!calm&&!paper&&B.next<1.1&&B.i<99){const[a,b]=spots[B.i%spots.length],k=1-B.next/1.1;c.globalAlpha=k;dot(c,w*a,B.gy*b-4,4+2*sin(t*14),PK);c.globalAlpha=1}}
 sec.addEventListener('click',e=>{if(calm||e.target.closest('button,a,input'))return;const r=sec.getBoundingClientRect(),x=e.clientX-r.left,y=e.clientY-r.top;if(y>bang.H)return;boom(x,min(y,bang.gy-4));bang.next=8});
 
-/* 2. one real second: one case the usual way, 33,000 with the model */
+/* 2. one real second: one case the usual way, 5,500 with the model */
 const wig=[];{const s=kick(6e3);for(let i=0;i<=240;i++){wig.push(s.z);march(s,.00042)}const k=max(...wig);wig.forEach((v,i)=>wig[i]=v/k)}
-const ink=(W,H,p,col)=>{const o=document.createElement('canvas');o.width=W;o.height=H;const g=o.getContext('2d');g.fillStyle=col;const n=M.floor(H/p),s=max(1,M.round(p*.55));let k=0;for(let x=0;k<33000;x++)for(let y=0;y<n&&k<33000;y++,k++){const r=sin(k*12.9898)*43758.5453,v=r-M.floor(r);g.globalAlpha=.28+.72*v*v;g.fillRect(x*p,y*p,s,s)}return o};let bed=null;
+const ink=(W,H,p,col)=>{const o=document.createElement('canvas');o.width=W;o.height=H;const g=o.getContext('2d');g.fillStyle=col;const n=M.floor(H/p),s=max(1,M.round(p*.55));let k=0;for(let x=0;k<5500;x++)for(let y=0;y<n&&k<5500;y++,k++){const r=sin(k*12.9898)*43758.5453,v=r-M.floor(r);g.globalAlpha=.28+.72*v*v;g.fillRect(x*p,y*p,s,s)}return o};let bed=null;
 function paintSec(c,w,h,t){const T=t%5.2,p=calm||paper?1:clamp(T-.5),d=c.canvas.width/w,ty=h*.07+14,ch=h*.2,by=ty+ch+52,bh=h-by-26,x=p*w;
- const W=M.round(w*d),H=M.round(bh*d);if(!bed||bed.W!==W||bed.H!==H){let q=M.floor(M.sqrt(W*H/33000));while(q>1&&M.ceil(33000/M.floor(H/q))*q>W)q--;const cols=M.ceil(33000/M.floor(H/q));bed={W,H,q,w:cols*q,a:ink(cols*q,H,q,'#fff'),b:ink(cols*q,H,q,PK)}}
+ const W=M.round(w*d),H=M.round(bh*d);if(!bed||bed.W!==W||bed.H!==H){let q=M.floor(M.sqrt(W*H/5500));while(q>1&&M.ceil(5500/M.floor(H/q))*q>W)q--;const cols=M.ceil(5500/M.floor(H/q));bed={W,H,q,w:cols*q,a:ink(cols*q,H,q,'#fff'),b:ink(cols*q,H,q,PK)}}
  say(c,'The usual way',0,ty-8,MU,15);say(c,p<1?'working on it':'1 case',w,ty-8,p<1?MU:'#fff',p<1?15:22,'right','700');
  const P=[];for(let i=0;i<=240*p;i++)P.push([i/240*w,ty+ch-6-wig[i]*(ch-14)]);line(c,[[0,ty+ch-6],[w,ty+ch-6]],LN,1.5);if(P.length>1)line(c,P,'#fff',2.4);
- say(c,'Gradient boosting',0,by-12,MU,15);say(c,M.round(p*33000).toLocaleString('en-GB')+' cases',w,by-12,p<1?'#fff':PK,22,'right','700');
+ say(c,'Gradient boosting',0,by-12,MU,15);say(c,M.round(p*5500).toLocaleString('en-GB')+' cases',w,by-12,p<1?'#fff':PK,22,'right','700');
  const sx=p*bed.w;if(sx>=1){c.drawImage(bed.a,0,0,sx,H,0,by,sx/bed.w*w,bh);if(p<1||T<2)for(let i=0;i<7;i++){const a=sx-(i+1)*bed.w*.022,z=max(0,a);if(sx-i*bed.w*.022<1)break;c.globalAlpha=(1-i/7)*(p<1?1:clamp(2-T+.1));const ww=min(bed.w*.022,sx-i*bed.w*.022-z);c.drawImage(bed.b,z,0,ww,H,z/bed.w*w,by,ww/bed.w*w,bh)}c.globalAlpha=1}
  if(p<1)line(c,[[x,ty-2],[x,by+bh]],PK,2);line(c,[[0,h-18],[w,h-18]],LN,1.5);say(c,'0',0,h-2,MU,13);say(c,'1 second',w,h-2,MU,13,'right')}
 
